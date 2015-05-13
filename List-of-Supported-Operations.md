@@ -1,4 +1,4 @@
-Outline of the operations we want to support. Click on links for special notes.
+Outline of the operations we want to support. Click on links for special notes. Currently, we are not including "gets" (`<-`) functions, as those might be difficult for backends to support. Functional operations should be sufficient for now.
 
 # Constructors
 * `dlist`
@@ -22,6 +22,7 @@ Redundant with `dim` or `dimnames` but implementations might provide fast path:
 
 ## Iteration
 * `mapply`
+* `lapply`, since the default coerces to `list`
 
 ## Grouping
 * `split`
@@ -34,10 +35,10 @@ Redundant with `dim` or `dimnames` but implementations might provide fast path:
 ## Extraction
 * `[`
 * `rev`
+* `diag`
 
 ## Accessors
 * `is.na`
-* `diag`
 
 ## Comparison
 * `%in%`
@@ -69,6 +70,7 @@ Redundant with `dim` or `dimnames` but implementations might provide fast path:
 * `var`
 * `unique`, `duplicated`
 * `table`
+* `head`, `tail`
 * `colSums`
 * `colMeans`
 * `rowSums`
@@ -100,6 +102,7 @@ This will share all operations with `dlist`, since a frame is an extension of li
 
 ## Summary
 * `aggregate`
+* `xtabs`
 
 ## Combination
 * `rbind`
