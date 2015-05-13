@@ -7,3 +7,7 @@ These operations will very often be lazy. In particular, extracting a column fro
 ## Partitioning
 
 Each of these objects has an underlying partitioning that will typically represent how the data are distributed over the nodes of a cluster.
+
+## Grouping
+
+Somehow there should be a formal notion of (lazy) grouping, especially of `dframe`. The primary verb to generate a grouping is `split`. It could yield special type of `dlist` that represents groups of `dframe` rows.
