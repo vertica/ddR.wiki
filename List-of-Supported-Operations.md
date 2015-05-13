@@ -29,7 +29,7 @@ Redundant with `dim` or `dimnames` but implementations might provide fast path:
 ## Laziness
 * `collect`
 
-# `[[darray]]` operations
+# [[darray]] operations
 
 ## Extraction
 * `[`
@@ -80,7 +80,7 @@ Redundant with `dim` or `dimnames` but implementations might provide fast path:
 * `order`
 * `rank`
 
-# `[[dlist]]` operations
+# [[dlist]] operations
 
 ## Extraction
 * `[[`, `$`
@@ -88,7 +88,7 @@ Redundant with `dim` or `dimnames` but implementations might provide fast path:
 ## Coercion
 * `unlist`
 
-# `[[dframe]]` operations
+# [[dframe]] operations
 
 This will share all operations with `dlist`, since a frame is an extension of list. Some have different semantics, though.
 
