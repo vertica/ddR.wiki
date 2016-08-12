@@ -1,4 +1,4 @@
-**Backends** in ddR are the systems providing the distributed computing capability. Currently supported backends are the parallel package and HP's DistributedR.
+**Backends** in are the systems providing the distributed computing capability. They are not objects in ddR. Currently supported backends are the parallel package and HP's DistributedR.
 
-**Drivers** in ddR are the objects providing the connection from a local ddR session to the Backend. They must implement methods `do_dmapply`, `do_collect`, and `get_parts`. They also must define `DListClass`, `DFrameClass`, and `DArrayClass` extending `DObject`.
+**Drivers** are objects in ddR providing the connection from a local ddR session to the backend. They must implement methods `do_dmapply`, `do_collect`, and `get_parts`. They also must define `DListClass`, `DFrameClass`, and `DArrayClass` extending `DObject`.
 
