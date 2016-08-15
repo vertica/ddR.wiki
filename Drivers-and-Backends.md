@@ -2,4 +2,5 @@
 
 **Drivers** are objects in ddR providing the connection from a local ddR session to the backend. They must implement methods `do_dmapply`, `do_collect`, and `get_parts`. They also must define `DListClass`, `DFrameClass`, and `DArrayClass` extending `DObject`.
 
-Every backend requires and **init method** which returns an integer for the number of executors. This defines the level of parallelism.
+Every backend requires an **init method** which returns an integer for the number of executors. This defines the level of parallelism.
+
