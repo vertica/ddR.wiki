@@ -4,3 +4,4 @@
 
 Every backend requires an **init method** which returns an integer for the number of executors. This defines the level of parallelism.
 
+R-Core's [paper on the parallel package](https://stat.ethz.ch/R-manual/R-devel/library/parallel/doc/parallel.pdf) is a valuable reference for understanding parallel computation in R.
