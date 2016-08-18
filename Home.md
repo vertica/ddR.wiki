@@ -1,1 +1,1 @@
-Welcome to the Standard-R-API wiki!
+The purpose of this wiki is to document both user facing and the internal design of ddR. This is useful if you would like to contribute to the development of ddR, or if you're using ddR and you'd like to know more.
