@@ -13,6 +13,7 @@ useBackend("parallel", type = "PSOCK", executors = 3)
 ```
 
 The code above does several things:
+
 1. Creates a local parallel cluster
 1. Creates a unique driver object referring to this particular local parallel cluster.
 2. Updates the list `ddR.drivers`
