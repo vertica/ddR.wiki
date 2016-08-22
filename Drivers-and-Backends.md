@@ -15,13 +15,15 @@ useBackend("parallel", type = "PSOCK", executors = 3)
 The code above does several things:
 
 1. Creates a local parallel cluster
-1. Creates an instance of an object of class "parallel.driver" referring to this particular local parallel cluster.
-2. Updates the list `ddR.drivers`
-2. Sets the global backend
+1. Creates an instance of a driver, which is an object of class `c("parallel", "ddRDriver")` connecting to this particular local parallel cluster.
+2. Prepends this instance to the list `ddR:::ddR.env$drivers`
+2. Sets the global backend to this parallel cluster
 
 New calls to `dmapply` will now happen using this driver, since it is the current global backend.
 
-## Defining New Drivers
+## Writing New Drivers
+
+This section is about how to write a new driver for a backend which is not currently supported. 
 
 Every backend requires an **init method** which returns an integer for the number of executors. This controls the level of parallelism.
 
