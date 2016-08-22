@@ -1,7 +1,33 @@
-**Backends** in are the systems providing the distributed computing capability. They are not objects in ddR. Currently supported backends are the parallel package and HP's DistributedR. Parallel is included as a recommended package in R, and it is the default. The backend is a global notion in ddR, so a session can use only one backend at a time.
+The terms 'Backend' and 'Driver' are sometimes used casually to refer to the same thing, but it's useful to distinguish them.
 
-**Drivers** are objects in ddR providing the connection from a local ddR session to the backend. They must implement methods `do_dmapply`, `do_collect`, and `get_parts`. They also must define `DListClass`, `DFrameClass`, and `DArrayClass` extending `DObject`.
+**Backends** in are the systems providing the distributed computing capability. They are not objects in ddR. Currently supported backends are the parallel package and HP's DistributedR. Parallel is included as a recommended package in R, and it is the default. 
+
+**Drivers** are objects in ddR providing the connection from a local ddR session to the backend. 
+
+## ddR's Model
+
+ddR can begin creating and computing on distributed objects once `useBackend` is called. If it's not explicitly called then it's called implicitly using the default parallel backend. For example:
+
+```
+useBackend("parallel", type = "PSOCK", executors = 3)
+```
+
+The code above does several things:
+1. Creates a local parallel cluster
+1. Creates a unique driver object referring to this particular local parallel cluster.
+2. Updates the list `ddR.drivers`
+2. Sets the global backend
+
+New calls to `dmapply` will now happen using this driver, since it is the global backend.
+
+## Defining New Drivers
 
 Every backend requires an **init method** which returns an integer for the number of executors. This controls the level of parallelism.
+
+Drivers must implement methods `do_dmapply`, `do_collect`, and `get_parts`. They also must define `DListClass`, `DFrameClass`, and `DArrayClass` extending `DObject`.
+
+Drivers should pass all tests in the `test-driver-common.R`. This is a necessary but not sufficient condition for a new driver to be functional.
+
+## References
 
 R-Core's [vignette on the parallel package](https://stat.ethz.ch/R-manual/R-devel/library/parallel/doc/parallel.pdf) is a valuable reference for understanding parallel computation in R.
