@@ -9,13 +9,13 @@ The terms 'Backend' and 'Driver' are sometimes used casually to refer to the sam
 ddR can begin creating and computing on distributed objects once `useBackend` is called. If it's not explicitly called then it's called implicitly using the default parallel backend. For example:
 
 ```
-useBackend("parallel", type = "PSOCK", executors = 3)
+dr <- useBackend("parallel", type = "PSOCK", executors = 3)
 ```
 
 The code above does several things:
 
 1. Creates a local parallel cluster
-1. Creates an instance of a driver, which is an object of class `c("parallel.ddR", "ddRDriver")` connecting to this particular local parallel cluster. Call this instance `dr`
+1. Creates an instance of a driver, which is an object of class `c("parallel.ddR", "ddRDriver")` connecting to this particular local parallel cluster. This instance is called `dr`.
 2. Appends `dr` to the list `ddR:::ddR.env$activeDrivers`
 2. Changes the current global driver to `dr`.
 
