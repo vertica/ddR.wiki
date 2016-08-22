@@ -15,11 +15,11 @@ useBackend("parallel", type = "PSOCK", executors = 3)
 The code above does several things:
 
 1. Creates a local parallel cluster
-1. Creates a unique driver object referring to this particular local parallel cluster.
+1. Creates an instance of an object of class "parallel.driver" referring to this particular local parallel cluster.
 2. Updates the list `ddR.drivers`
 2. Sets the global backend
 
-New calls to `dmapply` will now happen using this driver, since it is the global backend.
+New calls to `dmapply` will now happen using this driver, since it is the current global backend.
 
 ## Defining New Drivers
 
