@@ -10,6 +10,9 @@ ddR can begin creating and computing on distributed objects once `useBackend` is
 
 ```
 dr <- useBackend("parallel", type = "PSOCK", executors = 3)
+
+# Equivalently you can just do:
+# useBackend("parallel", type = "PSOCK", executors = 3)
 ```
 
 The code above does several things:
@@ -23,9 +26,9 @@ New calls to `dmapply` will now happen using this driver `dr`, since it is the c
 
 ## Writing New Drivers
 
-This section is about how to write a new driver for a backend which is not currently supported. 
+This section is about how to write a new driver for a backend which is not currently supported.
 
-Every backend requires an **init method** which returns an integer for the number of executors. This controls the level of parallelism.
+ddR learns about new drivers when the function `registerDriver` is called.
 
 Drivers must implement methods `do_dmapply`, `do_collect`, and `get_parts`. They also must define `DListClass`, `DFrameClass`, and `DArrayClass` extending `DObject`.
 
