@@ -11,7 +11,7 @@ ddR can begin creating and computing on distributed objects once `useBackend` is
 ```
 dr <- useBackend("parallel", type = "PSOCK", executors = 3)
 
-# Called for side effects, so this is equivalent:
+# useBackend is called for its side effects, so this is equivalent:
 # useBackend("parallel", type = "PSOCK", executors = 3)
 ```
 
@@ -26,11 +26,11 @@ New calls to ddR functions like `dmapply` will now happen using `dr`, since it i
 
 ## Writing New Drivers
 
-This section is about how to write a new driver for a backend which is not currently supported.
+This section describes how to write a new driver for a backend which is not currently supported.
 
-ddR learns about new drivers when the function `registerDriver` is called. This stores the common name of the driver together with an initialization function for use in `useBackend`.
+To define a new driver, write an S4 class extending `ddRDriver`. This class should implement methods `do_dmapply`, `do_collect`, and `get_parts`. Define classes for `DListClass`, `DFrameClass`, and `DArrayClass` which extend `DObject`. The instances of this new driver class represent a connection to a running backend.
 
-Driver classes must implement methods `do_dmapply`, `do_collect`, and `get_parts`. They also must define `DListClass`, `DFrameClass`, and `DArrayClass` extending `DObject`.
+ddR learns about new drivers when the function `registerDriver` is called. This stores the common name of the backend together with an initialization function called in `useBackend`. The initialization function should return an instance of the driver class.
 
 Drivers should pass all tests in the `test-driver-common.R`. This is a necessary but not sufficient condition for a new driver to be functional.
 
