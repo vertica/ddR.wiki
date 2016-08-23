@@ -11,15 +11,15 @@ ddR can begin creating and computing on distributed objects once `useBackend` is
 ```
 dr <- useBackend("parallel", type = "PSOCK", executors = 3)
 
-# Equivalently you can just do:
+# Called for side effects, so this is equivalent:
 # useBackend("parallel", type = "PSOCK", executors = 3)
 ```
 
 The code above does several things:
 
-1. Creates a local parallel cluster
-1. Creates an instance of a driver, which is an object of class `c("parallel.ddR", "ddRDriver")` connecting to this particular local parallel cluster. This instance is called `dr`.
-2. Appends `dr` to the list `ddR:::ddR.env$activeDrivers`
+1. Creates a local parallel cluster. This is the backend.
+1. Creates an instance of a driver, which is an object of class `c("parallel.ddR", "ddRDriver")` connecting to this particular backend. This driver instance is called `dr`.
+2. Appends `dr` to the global list of active drivers.
 2. Changes the current global driver to `dr`.
 
 New calls to `dmapply` will now happen using this driver `dr`, since it is the current global backend. Then every new distributed object created will contain a reference to `dr` as its driver.
@@ -28,9 +28,9 @@ New calls to `dmapply` will now happen using this driver `dr`, since it is the c
 
 This section is about how to write a new driver for a backend which is not currently supported.
 
-ddR learns about new drivers when the function `registerDriver` is called.
+ddR learns about new drivers when the function `registerDriver` is called. This stores the common name of the driver together with an initialization function for use in `useBackend`.
 
-Drivers must implement methods `do_dmapply`, `do_collect`, and `get_parts`. They also must define `DListClass`, `DFrameClass`, and `DArrayClass` extending `DObject`.
+Driver classes must implement methods `do_dmapply`, `do_collect`, and `get_parts`. They also must define `DListClass`, `DFrameClass`, and `DArrayClass` extending `DObject`.
 
 Drivers should pass all tests in the `test-driver-common.R`. This is a necessary but not sufficient condition for a new driver to be functional.
 
