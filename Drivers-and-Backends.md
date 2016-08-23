@@ -22,7 +22,7 @@ The code above does several things:
 2. Appends `dr` to the global list of active drivers.
 2. Changes the current global driver to `dr`.
 
-New calls to `dmapply` will now happen using this driver `dr`, since it is the current global backend. Then every new distributed object created will contain a reference to `dr` as its driver.
+New calls to ddR functions like `dmapply` will now happen using `dr`, since it is the current global driver. Then every new distributed object created will contain a reference to `dr` as its driver.
 
 ## Writing New Drivers
 
