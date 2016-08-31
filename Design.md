@@ -49,7 +49,7 @@ if(!is.darray(x) && !is.dframe(x)) stop("mean is only supported for DArrays and 
 
 ## Alternative
 
-ddR could be redesigned and built on the idea of lazy lower level chunks. This is similar to what Michael Kane and Bryan Lewis said in their [DSC presentation](http://slides.com/michaelkane/deck-15#/14). Below is a rough sketch of the responsibilities of the new packages. Note that the function signatures can't be exactly this, it's only to convey the general idea.
+ddR could be redesigned and built on the idea of lazy lower level chunks. This is similar to what Michael Kane and Bryan Lewis said in their [DSC presentation](http://slides.com/michaelkane/deck-15#/14). Below is a rough sketch of the responsibilities of the new packages. Note that the function signatures can't be exactly this, it's only to convey the general idea. We also don't need to rename it!
 
 - __ddR2__ Layer used by most users
   - Requires a backend system to provide chunks.
