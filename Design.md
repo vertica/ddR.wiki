@@ -25,7 +25,7 @@ setMethod("do_dmapply",
                    nparts = NULL,
                    combine = c("default","c", "rbind", "cbind"))
 ```
-This complicated `do_dmapply` function then handles every possible combination of inputs and outputs inside. I also notice that for the `parallel` backend as I've rewritten it only a small portion of this function code is specific to the parallel driver:
+This complicated `do_dmapply` function then handles every possible combination of inputs and outputs inside of it. I also notice that for the `parallel` backend as I've rewritten it only a small portion of this function code is specific to the parallel driver:
 ```
     allargs <- c(list(cl = driver@cluster,
                       fun = func,
@@ -34,12 +34,17 @@ This complicated `do_dmapply` function then handles every possible combination o
                  dots)
     answer <- do.call(parallel::clusterMap, allargs)
 ```
-which is just expressing the computation in a call to `Map`.
+All this code does then is express the computation in a call to `Map`.
 
-The current object oriented hierarchy can be seen as this:
+The current object oriented hierarchy of the package can be seen as this:
 ```
 DObject
     ParallelObj
+```
+which means that a user can't call `class` to find out if their objects are dframes, dlists, darrays. It also leads to lots of code like this:
+```
+setMethod("mean", "DObject", function(x,trim=0,na.rm=FALSE,...) {
+if(!is.darray(x) && !is.dframe(x)) stop("mean is only supported for DArrays and DFrames")
 ```
 
 ## Alternative
@@ -49,13 +54,13 @@ ddR could be redesigned and built on the idea of lazy lower level chunks. This i
 - __ddR2__ Layer used by most users
   - Requires a backend system to provide chunks.
   - Assembles chunks into distributed lists, matrices, and dataframes through `(key, chunk)` pairs.
-  - Defines standard R methods (`head`, `sum`, etc.) for all distributed objects
+  - Defines default standard R methods (`head`, `mean`, etc.) for all distributed objects
   - Defines convenient user facing parallel apply code like `dmapply`
   - Translates high level functions into lower level `Map(func, chunks, MoreArgs)`
-  - `collect` triggers evaluation
+  - `collect` triggers evaluation into local R object as before
 - __spark.ddR2__ Storage and execution layer providing direct access to the chunks from the backend system, which is Spark in this example.
   - `chunks[[key]]` returns the individual chunk corresponding to the key, same as `ddR::parts`
-  - Evaluates `Map(func, chunks, MoreArgs)` in parallel (or serial!) over every `chunk` in `obj`.
+  - Evaluates `Map(func, chunks, MoreArgs)` in parallel (or serial!)
   - Creates new chunked objects.
 
 The new object oriented inheritance hierarchy would be this:
@@ -68,25 +73,24 @@ DObject
     DFrame
          Spark.DFrame (OPTIONAL)
 ```
-The driver / backend specific classes are optional because once we have `Map` and `(key, chunk)` pairs we can build all the other objects by stitching together chunks. The purpose of the driver specific classes is to extend and accelerate using dispatch on fast paths. I believe this was the original intent in ddR, although I haven't observed any places in the code where this is used. Here's what it would look like:
+The driver / backend specific classes are optional because once we have `Map` and `(key, chunk)` pairs we can build all the other objects by stitching together chunks. The purpose of the driver specific classes is to extend and accelerate using dispatch on fast paths. I believe this was the original intent in ddR, although I haven't observed any places in the code where this is used. Here's what it would look like as an exported function in the `spark.ddR2`package:
 ```
 setMethod("mean", signature(x = "Spark.DArray"), function(x) {
-  jmean <- sparkapi::invoke(x@backend_object, "NativeJavaArrayMean")
-  ...
+  jmean <- sparkapi::invoke(x@backend_object, "FastNativeJavaArrayMean")
+  ... (etc.)
 })
 ```
 
-## Differences
+## Benefits
 
-The primary difference between the current system and this proposal is that we require 
+- Addresses much of the recent feedback on ddR
+- Complexity of `do_dmapply` to live in only one place, as opposed to repeating it for every driver. 
+- Clear, simple, minimal responsibilities for driver
+- Extendable through method dispatch
+- Easier to maintain, ie. for continued R Consortium Work
+- Allows users access at different points for different levels of control, ie. they can go straight to the `Map(func, chunks)` if they need that.
 
-### Benefits
+## Costs
 
-- More modular
-- Maintainable
-- Faster and easier to write backends
-- Extendable
-- Allows users access at different points for different levels of control.
-
-
-
+- Significant internal rewrite
+- May break some algorithms
