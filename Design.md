@@ -25,22 +25,33 @@ setMethod("do_dmapply",
                    nparts = NULL,
                    combine = c("default","c", "rbind", "cbind"))
 ```
-This `do_dmapply` function then uses the `driver` to handle every possible combination inside, resulting in a complicated function at the heart of the system.
+This complicated `do_dmapply` function then handles every possible combination of inputs and outputs inside. I also notice that for the `parallel` backend as I've rewritten it only a small portion of this function code is specific to the parallel driver:
+```
+    allargs <- c(list(cl = driver@cluster,
+                      fun = func,
+                      MoreArgs = MoreArgs,
+                      RECYCLE = FALSE, SIMPLIFY = FALSE),
+                 dots)
+    answer <- do.call(parallel::clusterMap, allargs)
+```
+which is just expressing the computation in a call to `Map`.
 
 ## Alternative
 
 ddR could be redesigned and built on the idea of lazy lower level chunks. This is similar to what Michael Kane and Bryan Lewis said in their [DSC presentation](http://slides.com/michaelkane/deck-15#/14). Below is a rough sketch of the responsibilities of the new packages. Note that the function signatures can't be exactly this, it's only to convey the general idea.
 
-__ddR2__ Layer used by most users
+- __ddR2__ Layer used by most users
   - Requires a backend system to provide chunks.
   - Assembles chunks into distributed lists, matrices, and dataframes through `(key, chunk)` pairs.
-  - Defines standard methods on distributed objects
+  - Defines standard R methods (`head`, `sum`, etc.) for all distributed objects
   - Defines convenient user facing parallel apply code like `dmapply`
   - Translates high level functions into lower level `do.call(func, chunk, MoreArgs)` which can be parallelized over the chunks.
-__spark.ddR2__ Layer providing direct access to the chunk from the backend system, for example Spark.
+- __spark.ddR2__ More specialized layer providing direct access to the chunk from the backend system, which is Spark in this example.
   - `collect(key, obj)` returns the corresponding chunk of `obj`.
-  - Evaluates `do.call(func, chunk, MoreArgs)` in parallel over every `chunk` in `obj`.
+  - Evaluates `do.call(func, chunk, MoreArgs)` in parallel (or serial!) over every `chunk` in `obj`.
   - Creates new chunked objects.
+
+The primary difference between the current system 
 
 ### Benefits
 
