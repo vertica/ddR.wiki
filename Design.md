@@ -36,6 +36,12 @@ This complicated `do_dmapply` function then handles every possible combination o
 ```
 which is just expressing the computation in a call to `Map`.
 
+The current object oriented hierarchy can be seen as this:
+```
+DObject
+    ParallelObj
+```
+
 ## Alternative
 
 ddR could be redesigned and built on the idea of lazy lower level chunks. This is similar to what Michael Kane and Bryan Lewis said in their [DSC presentation](http://slides.com/michaelkane/deck-15#/14). Below is a rough sketch of the responsibilities of the new packages. Note that the function signatures can't be exactly this, it's only to convey the general idea.
@@ -45,13 +51,34 @@ ddR could be redesigned and built on the idea of lazy lower level chunks. This i
   - Assembles chunks into distributed lists, matrices, and dataframes through `(key, chunk)` pairs.
   - Defines standard R methods (`head`, `sum`, etc.) for all distributed objects
   - Defines convenient user facing parallel apply code like `dmapply`
-  - Translates high level functions into lower level `do.call(func, chunk, MoreArgs)` which can be parallelized over the chunks.
-- __spark.ddR2__ More specialized layer providing direct access to the chunk from the backend system, which is Spark in this example.
-  - `collect(key, obj)` returns the corresponding chunk of `obj`.
-  - Evaluates `do.call(func, chunk, MoreArgs)` in parallel (or serial!) over every `chunk` in `obj`.
+  - Translates high level functions into lower level `Map(func, chunks, MoreArgs)`
+  - `collect` triggers evaluation
+- __spark.ddR2__ Storage and execution layer providing direct access to the chunks from the backend system, which is Spark in this example.
+  - `chunks[[key]]` returns the individual chunk corresponding to the key, same as `ddR::parts`
+  - Evaluates `Map(func, chunks, MoreArgs)` in parallel (or serial!) over every `chunk` in `obj`.
   - Creates new chunked objects.
 
-The primary difference between the current system 
+The new object oriented inheritance hierarchy would be this:
+```
+DObject
+    DList
+         Spark.DList  (OPTIONAL)
+    DArray
+         Spark.DArray (OPTIONAL)
+    DFrame
+         Spark.DFrame (OPTIONAL)
+```
+The driver / backend specific classes are optional because once we have `Map` and `(key, chunk)` pairs we can build all the other objects by stitching together chunks. The purpose of the driver specific classes is to extend and accelerate using dispatch on fast paths. I believe this was the original intent in ddR, although I haven't observed any places in the code where this is used. Here's what it would look like:
+```
+setMethod("mean", signature(x = "Spark.DArray"), function(x) {
+  jmean <- sparkapi::invoke(x@backend_object, "NativeJavaArrayMean")
+  ...
+})
+```
+
+## Differences
+
+The primary difference between the current system and this proposal is that we require 
 
 ### Benefits
 
