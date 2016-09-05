@@ -104,7 +104,7 @@ __Embarrassingly Parallel__ maps the same function over a set of data.
 - Hadoop MapReduce
 - Spark RDD
 
-__Key Value __ store large data sets. More sophisticated than above since they're not restricted to the `map` paradigm.
+__Key Value__ store large data sets. More sophisticated than above since they're not restricted to the `map` paradigm.
 - Redis database
 - Apache Cassandra
 - NetWorkSpaces (NWS) (and Linda, tuple spaces, etc.)
