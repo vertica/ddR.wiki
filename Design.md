@@ -12,7 +12,7 @@ Since we are distributing our computations, we need some way for the user to acc
 
 # Internal Design
 
-To be discussed on August 31st, 2016 meeting.
+Discussed on September 2, 2016 meeting with Michael Lawrence.
 
 ## Current
 
