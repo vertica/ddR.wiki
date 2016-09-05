@@ -84,6 +84,8 @@ ddR could be redesigned and built on the idea of lazy lower level chunks. This i
   - Evaluates `Map(func, chunks, MoreArgs)` in parallel (or serial!)
   - Creates new chunked objects.
 
+In summary, the backend provides something like an R list with lapply, while ddR combines the elements of this list into the higher level R objects.
+
 The new object oriented inheritance hierarchy would be this:
 ```
 DObject
