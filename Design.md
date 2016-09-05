@@ -12,7 +12,29 @@ Since we are distributing our computations, we need some way for the user to acc
 
 # Internal Design
 
-First discussed on September 2, 2016 meeting with Michael Lawrence.
+Section by Clark Fitzgerald.
+
+Topic first discussed on September 2, 2016 meeting with Michael Lawrence.
+
+## Systems for Distributed Data
+
+Seems like there are two broad paradigms for handling large data sets:
+
+__1) Embarrassingly Parallel__ paradigm maps the same function over a set of data, ie `lapply` in base R.
+- R's `parallel`, `snow` etc. can potentially scale to large data if they have a function generating it, ie. reading from disk
+- Hadoop MapReduce
+- Spark RDD
+- DistributedR
+
+__2) Key Value__ paradigm to store large data sets. This is potentially more sophisticated since these systems are not restricted to the `map` paradigm.
+- Redis database
+- Apache Cassandra
+- NetWorkSpaces (NWS) (also Python's Twisted, Linda, tuple spaces, etc.)
+- File Servers. The familiar file directory system.
+
+_Note: These do overlap, and interesting combinations can happen between them. One relevant example is the [Python Bolt](http://bolt-project.org/docs/spark-overview.html) project which implements an N-dimensional Python array on top of Spark using the key / value idea. Other related systems like MPI don't necessarily fit in this model, but MPI is a bit lower level._
+
+If ddR hopes to become an interface from these systems to R then it makes sense to organize the internal driver code around these two large use cases.
 
 ## Current
 
@@ -34,7 +56,7 @@ This complicated `do_dmapply` function then handles every possible combination o
                  dots)
     answer <- do.call(parallel::clusterMap, allargs)
 ```
-All this code does then is express the computation in a call to `Map`.
+That means that all `do_mapply` _really_ does is find a way to express the computation in the 'Embarrassingly Parallel' framework described above. Indeed, while working on the Spark stuff I was able to literally [replace just this code block](https://github.com/clarkfitzg/ddR/blob/master/sparkapi.ddR/R/driver.R#L184) and pass 90% of the unit tests.
 
 The current object oriented hierarchy of the package can be seen as this:
 ```
@@ -59,7 +81,6 @@ ddR could be redesigned and built on the idea of lazy lower level chunks. This i
   - Translates high level functions into lower level `Map(func, chunks, MoreArgs)`
   - `collect` triggers evaluation into local R object as before
 - __spark.ddR2__ Storage and execution layer providing direct access to the chunks from the backend system, which is Spark in this example.
-  - `chunks[[key]]` returns the individual chunk corresponding to the key, same as `ddR::parts`
   - Evaluates `Map(func, chunks, MoreArgs)` in parallel (or serial!)
   - Creates new chunked objects.
 
@@ -95,22 +116,6 @@ setMethod("mean", signature(x = "Spark.DArray"), function(x) {
 - Significant internal rewrite
 - May break some algorithms
 
-## Requirements for Distributed Data
 
-Seems like there are two broad paradigms for handling large data sets. They do overlap, and interesting combinations can happen between them.
 
-__Embarrassingly Parallel__ maps the same function over a set of data, ie `lapply` in base R.
-- R's `parallel`, `snow` etc. can potentially scale to large data if they have a function generating it, ie. reading from disk
-- Hadoop MapReduce
-- Spark RDD
 
-__Key Value__ store large data sets. More sophisticated than above since they're not restricted to the `map` paradigm.
-- Redis database
-- Apache Cassandra
-- NetWorkSpaces (NWS) (and Linda, tuple spaces, etc.)
-- File Servers. The familiar file directory system.
-- Spark RDD can be specialized to work like this, although it's not ideal
-
-The [Python Bolt](http://bolt-project.org/docs/spark-overview.html) built a successful Python array on top of Spark using the key / value idea.
-
-So if ddR hopes to become an interface from these systems to R then it makes sense to organize the driver code around these two large use cases.
