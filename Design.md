@@ -12,7 +12,7 @@ Since we are distributing our computations, we need some way for the user to acc
 
 # Internal Design
 
-Discussed on September 2, 2016 meeting with Michael Lawrence.
+First discussed on September 2, 2016 meeting with Michael Lawrence.
 
 ## Current
 
@@ -94,3 +94,20 @@ setMethod("mean", signature(x = "Spark.DArray"), function(x) {
 
 - Significant internal rewrite
 - May break some algorithms
+
+## Requirements for Distributed Data
+
+Seems like there are two broad paradigms for handling large data sets. They do overlap, and interesting combinations can happen between them.
+
+__Embarrassingly Parallel__ maps the same function over a set of data.
+- R's `parallel`, `snow` etc. can potentially scale to large data if they have a function generating it, ie. reading from disk
+- Hadoop MapReduce
+- Spark RDD
+
+__Key Value __ store large data sets. More sophisticated than above since they're not restricted to a `map` paradigm.
+- Redis database
+- NetWorkSpaces (NWS) (and Linda, tuple spaces, etc.)
+- File Servers. The familiar file directory system.
+- Spark RDD can be specialized to work like this
+
+The [Python Bolt](http://bolt-project.org/docs/spark-overview.html) built a successful Python array on top of Spark using the key / value idea.
