@@ -104,10 +104,11 @@ __Embarrassingly Parallel__ maps the same function over a set of data.
 - Hadoop MapReduce
 - Spark RDD
 
-__Key Value __ store large data sets. More sophisticated than above since they're not restricted to a `map` paradigm.
+__Key Value __ store large data sets. More sophisticated than above since they're not restricted to the `map` paradigm.
 - Redis database
+- Apache Cassandra
 - NetWorkSpaces (NWS) (and Linda, tuple spaces, etc.)
 - File Servers. The familiar file directory system.
-- Spark RDD can be specialized to work like this
+- Spark RDD can be specialized to work like this, although it's not ideal
 
 The [Python Bolt](http://bolt-project.org/docs/spark-overview.html) built a successful Python array on top of Spark using the key / value idea.
