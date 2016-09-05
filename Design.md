@@ -99,7 +99,7 @@ setMethod("mean", signature(x = "Spark.DArray"), function(x) {
 
 Seems like there are two broad paradigms for handling large data sets. They do overlap, and interesting combinations can happen between them.
 
-__Embarrassingly Parallel__ maps the same function over a set of data.
+__Embarrassingly Parallel__ maps the same function over a set of data, ie `lapply` in base R.
 - R's `parallel`, `snow` etc. can potentially scale to large data if they have a function generating it, ie. reading from disk
 - Hadoop MapReduce
 - Spark RDD
@@ -112,3 +112,5 @@ __Key Value__ store large data sets. More sophisticated than above since they're
 - Spark RDD can be specialized to work like this, although it's not ideal
 
 The [Python Bolt](http://bolt-project.org/docs/spark-overview.html) built a successful Python array on top of Spark using the key / value idea.
+
+So if ddR hopes to become an interface for R and big / distributed data it should organize the driver code around these two large use cases.
