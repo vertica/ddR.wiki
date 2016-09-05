@@ -34,7 +34,7 @@ __2) Key Value__ paradigm to store large data sets. This is potentially more sop
 
 _Note: These do overlap, and interesting combinations can happen between them. One relevant example is the [Python Bolt](http://bolt-project.org/docs/spark-overview.html) project which implements an N-dimensional Python array on top of Spark using the key / value idea. Other related systems like MPI don't necessarily fit in this model, but MPI is a bit lower level._
 
-If ddR hopes to become an interface from these systems to R then it makes sense to organize the internal driver code around these two large use cases.
+If ddR hopes to become an interface from these systems to R then it makes sense to organize ddR's internal driver code around these two large use cases.
 
 ## Current
 
