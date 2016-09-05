@@ -113,4 +113,4 @@ __Key Value__ store large data sets. More sophisticated than above since they're
 
 The [Python Bolt](http://bolt-project.org/docs/spark-overview.html) built a successful Python array on top of Spark using the key / value idea.
 
-So if ddR hopes to become an interface for R and big / distributed data it should organize the driver code around these two large use cases.
+So if ddR hopes to become an interface from these systems to R then it makes sense to organize the driver code around these two large use cases.
