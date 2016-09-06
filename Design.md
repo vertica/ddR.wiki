@@ -47,7 +47,9 @@ setMethod("do_dmapply",
                    nparts = NULL,
                    combine = c("default","c", "rbind", "cbind"))
 ```
-This complicated `do_dmapply` function then handles every possible combination of inputs and outputs inside of it. I also notice that for the `parallel` backend as I've rewritten it only a small portion of this function code is specific to the parallel driver:
+This complicated `do_dmapply` function then handles every possible combination of inputs and outputs inside of it. The code for the `distributedR` backend is 350 lines of nonstandard function construction through string manipulation. Yet `distributedR` implements the 3 distributed objects required for ddR, and ddR was tailor made for `distributedR`, so one would expect them to fit together seamlessly with a minimum of code.
+
+For the `parallel` backend as I've rewritten it only a small portion of the `do_mapply` code is specific to the parallel driver:
 ```
     allargs <- c(list(cl = driver@cluster,
                       fun = func,
@@ -63,7 +65,7 @@ The current object oriented hierarchy of the package can be seen as this:
 DObject
     ParallelObj
 ```
-which means that a user can't call `class` to find out if their objects are dframes, dlists, darrays. It also leads to lots of code like this:
+So the primary conceptual objects: darrays, dlists, and dframes are not represented by classes. In my experience the purpose of object oriented programming in R or any other language is to use classes to organize data and methods around the primary conceptual objects. This also leads to lots of this type of code:
 ```
 setMethod("mean", "DObject", function(x,trim=0,na.rm=FALSE,...) {
 if(!is.darray(x) && !is.dframe(x)) stop("mean is only supported for DArrays and DFrames")
@@ -71,7 +73,7 @@ if(!is.darray(x) && !is.dframe(x)) stop("mean is only supported for DArrays and 
 
 ## Alternative
 
-ddR could be redesigned and built on the idea of lazy lower level chunks. This is similar to what Michael Kane and Bryan Lewis said in their [DSC presentation](http://slides.com/michaelkane/deck-15#/14). Below is a rough sketch of the responsibilities of the new packages. Note that the function signatures can't be exactly this, it's only to convey the general idea. We also don't need to rename it!
+ddR could be redesigned and built on the idea of lazy lower level chunks. This would allow _much_ easier integration with the backend systems above. It's also similar to what Michael Kane and Bryan Lewis said in their [DSC presentation](http://slides.com/michaelkane/deck-15#/14). Below is a rough sketch of the responsibilities of the new packages. Note that the function signatures can't be exactly this, it's only to convey the general idea. We also don't need to rename it!
 
 - __ddR2__ Layer used by most users
   - Requires a backend system to provide chunks.
@@ -81,7 +83,7 @@ ddR could be redesigned and built on the idea of lazy lower level chunks. This i
   - Translates high level functions into lower level `Map(func, chunks, MoreArgs)`
   - `collect` triggers evaluation into local R object as before
 - __spark.ddR2__ Storage and execution layer providing direct access to the chunks from the backend system, which is Spark in this example.
-  - Evaluates `Map(func, chunks, MoreArgs)` in parallel (or serial!)
+  - Evaluates `Map(func, chunks, MoreArgs)` in parallel (or serial!) with a simple `Map` function
   - Creates new chunked objects.
 
 In summary, the backend provides something like an R list with lapply, while ddR combines the elements of this list into the higher level R objects.
@@ -117,7 +119,3 @@ setMethod("mean", signature(x = "Spark.DArray"), function(x) {
 
 - Significant internal rewrite
 - May break some algorithms
-
-
-
-
