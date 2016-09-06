@@ -78,6 +78,7 @@ ddR could be redesigned and built on the idea of lazy lower level chunks. This w
 - __ddR2__ Layer used by most users
   - Requires a backend system to provide chunks.
   - Assembles chunks into distributed lists, matrices, and dataframes through `(key, chunk)` pairs.
+  - Maintains metadata necessary to make operations like `colnames` fast.
   - Defines default standard R methods (`head`, `mean`, etc.) for all distributed objects
   - Defines convenient user facing parallel apply code like `dmapply`
   - Translates high level functions into lower level `Map(func, chunks, MoreArgs)` and sends these functions to `chunks` where the data reside.
