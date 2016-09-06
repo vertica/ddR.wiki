@@ -80,7 +80,7 @@ ddR could be redesigned and built on the idea of lazy lower level chunks. This w
   - Assembles chunks into distributed lists, matrices, and dataframes through `(key, chunk)` pairs.
   - Defines default standard R methods (`head`, `mean`, etc.) for all distributed objects
   - Defines convenient user facing parallel apply code like `dmapply`
-  - Translates high level functions into lower level `Map(func, chunks, MoreArgs)`
+  - Translates high level functions into lower level `Map(func, chunks, MoreArgs)` and sends these functions to `chunks` where the data reside.
   - `collect` triggers evaluation into local R object as before
 - __spark.ddR2__ Storage and execution layer providing direct access to the chunks from the backend system, which is Spark in this example.
   - Evaluates `Map(func, chunks, MoreArgs)` in parallel (or serial!) with a simple `Map` function
@@ -109,8 +109,8 @@ setMethod("mean", signature(x = "Spark.DArray"), function(x) {
 ## Benefits
 
 - Addresses much of the recent feedback on ddR
-- Complexity of `do_dmapply` to live in only one place, as opposed to repeating it for every driver. 
-- Clear, simple, minimal responsibilities for driver
+- Complexity of `do_dmapply` will live in only one place, as opposed to repeating it for every driver. 
+- Clear, simple, minimal responsibilities for driver and backend.
 - Extendable through method dispatch
 - Easier to maintain, ie. for continued R Consortium Work
 - Allows users access at different points for different levels of control, ie. they can go straight to the `Map(func, chunks)` if they need that.
