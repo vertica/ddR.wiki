@@ -65,7 +65,7 @@ The current object oriented hierarchy of the package can be seen as this:
 DObject
     ParallelObj
 ```
-So the primary conceptual objects: darrays, dlists, and dframes are not represented by classes. In my experience the purpose of object oriented programming in R or any other language is to use classes to organize data and methods around the primary conceptual objects. This also leads to lots of this type of code:
+So the primary conceptual objects: darrays, dlists, and dframes are not represented by classes. In my experience the purpose of object oriented programming in R or any other language is to use classes to organize data and methods around the primary conceptual objects. The current design leads to this type of code:
 ```
 setMethod("mean", "DObject", function(x,trim=0,na.rm=FALSE,...) {
 if(!is.darray(x) && !is.dframe(x)) stop("mean is only supported for DArrays and DFrames")
