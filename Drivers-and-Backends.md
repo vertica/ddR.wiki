@@ -34,6 +34,12 @@ ddR learns about new drivers when the function `registerDriver` is called. This 
 
 Drivers should pass all tests in the `test-driver-common.R`. This is a necessary but not sufficient condition for a new driver to be functional.
 
+## Parallel and Fork
+
+Thinking further on this, `PSOCK` on a `SNOW` cluster is quite different from a system call to `fork`. The former can actually represent distributed data structures, while the latter cannot, since it's limited by the memory of the host system. However, `fork` is much faster and more efficient because it doesn't copy or serialize data. This suggests that `fork` could be very useful to represent and compute on "parallel" data structures. If one was going to write methods to exploit this then it would be best to make these improvements as far upstream as possible, even in base R.
+
+The differences between `fork` and a physical cluster where data movement on the network can happen should be addressed by totally different implementations. In contrast, basic implementations for `SNOW` clusters and Apache Spark should be similar, since these systems both serialize data to physically remote workers that run the computation.
+
 ## References
 
 R-Core's [vignette on the parallel package](https://stat.ethz.ch/R-manual/R-devel/library/parallel/doc/parallel.pdf) is a valuable reference for understanding parallel computation in R.
